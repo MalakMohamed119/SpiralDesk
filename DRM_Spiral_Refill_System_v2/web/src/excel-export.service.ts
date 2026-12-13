@@ -34,13 +34,13 @@ const englishHeaders: Record<string, string> = {
 };
 const argb = (hex: string) => hex.length === 6 ? `FF${hex}` : hex;
 function formatDateTime(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
   const year = date.getFullYear();
   const hour = String(date.getHours()).padStart(2, '0');
   const minute = String(date.getMinutes()).padStart(2, '0');
   const second = String(date.getSeconds()).padStart(2, '0');
-  return `${month}/${day}/${year} ${hour}:${minute}:${second}`;
+  return `${day}/${month}/${year} ${hour}:${minute}:${second}`;
 }
 
 function formatDateValue(value: unknown): CellValue {
@@ -56,9 +56,9 @@ function formatDateValue(value: unknown): CellValue {
     if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
     const numeric = text.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
     if (numeric) {
-      let month = Number(numeric[1]);
-      let day = Number(numeric[2]);
-      if (month > 12 && day <= 12) [month, day] = [day, month];
+      let day = Number(numeric[1]);
+      let month = Number(numeric[2]);
+      if (day <= 12 && month > 12) [day, month] = [month, day];
       const date = new Date(Number(numeric[3]), month - 1, day);
       if (!Number.isNaN(date.getTime())) return date;
     }
@@ -181,7 +181,7 @@ function addStyledWorksheet(
         cell.font = { name: 'Aptos', size: 10, color: { argb: 'FFB42335' } };
       }
       if (key === 'Amount' || key === 'Unit Price') cell.numFmt = '#,##0.00';
-      if (key === 'Date' && cell.value instanceof Date) cell.numFmt = 'mm/dd/yyyy';
+      if (key === 'Date' && cell.value instanceof Date) cell.numFmt = 'dd/mm/yyyy';
       if (key === 'Time') {
         cell.numFmt = 'HH:mm:ss';
       }

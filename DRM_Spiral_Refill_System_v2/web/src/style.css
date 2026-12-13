@@ -43,9 +43,15 @@ h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
 .file-status { min-height: 0; margin-top: 0; color: var(--muted); font-size: 13px; }
 .file-status.success { margin-top: 10px; color: var(--green); }
 .date-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.date-grid label { display: flex; min-width: 0; flex-direction: column; gap: 7px; color: #52667b; font-size: 12px; font-weight: 700; }
+.date-grid > label, .date-field > label { display: flex; min-width: 0; flex-direction: column; gap: 7px; color: #52667b; font-size: 12px; font-weight: 700; }
 .date-grid input { width: 100%; min-height: 47px; padding: 9px 12px; border: 1px solid #dce5ec; border-radius: 12px; background: #fbfcfe; color: var(--ink); direction: ltr; text-align: left; transition: border-color .15s ease, box-shadow .15s ease; }
 .date-grid input:focus { border-color: #4aa4a6; outline: 0; box-shadow: 0 0 0 4px #0e87931a; }
+.date-field { min-width: 0; }
+.date-control { position: relative; }
+.date-control .date-text { padding-inline-end: 43px; }
+.date-picker-button { position: absolute; inset-block: 5px; inset-inline-end: 5px; width: 36px; border: 0; border-radius: 9px; background: transparent; color: #52667b; cursor: pointer; font-size: 18px; }
+.date-picker-button:hover { background: #eaf5f5; color: var(--teal); }
+.native-date-source { position: absolute; inset-inline-end: 8px; bottom: 8px; width: 1px !important; height: 1px; min-height: 1px !important; padding: 0 !important; opacity: 0; pointer-events: none; }
 .primary, .secondary { min-height: 46px; padding: 10px 20px; border: 0; border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 800; }
 .primary { width: 100%; margin-top: 19px; background: linear-gradient(105deg, #c43a4d, #af2940); color: #fff; box-shadow: 0 7px 17px #bd334727; }
 .primary:hover:not(:disabled), .secondary:hover { transform: translateY(-1px); box-shadow: 0 9px 20px #17324f1c; }
@@ -126,7 +132,7 @@ footer { padding: 24px 8px 0; color: #8190a0; text-align: center; font-size: 11p
   .section-title h2 { font-size: 17px; }
   .section-title p { font-size: 11px; }
   .date-grid { gap: 10px; }
-  .date-grid label { font-size: 11px; }
+  .date-grid > label, .date-field > label { font-size: 11px; }
   .date-grid input { min-height: 43px; padding-inline: 8px; font-size: 12px; }
   .dropzone { min-height: 125px; }
   .results-heading { align-items: flex-start; flex-direction: column; }

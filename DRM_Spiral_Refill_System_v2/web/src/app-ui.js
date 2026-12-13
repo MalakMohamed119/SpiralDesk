@@ -34,10 +34,10 @@ root.innerHTML = `
     <section class="panel">
       <div class="section-title"><span class="step">٢</span><div><h2>تحديد فترة التعبئة</h2><p>اختر وقت التعبئة السابقة والحالية لحساب المبيعات بينهما.</p></div></div>
       <div class="date-grid">
-        <label>تاريخ آخر تعبئة<input id="start-date" type="date" /></label>
-        <label>وقت آخر تعبئة<input id="start-time" type="time" value="08:00" /></label>
-        <label>تاريخ التعبئة الحالية<input id="end-date" type="date" /></label>
-        <label>وقت التعبئة الحالية<input id="end-time" type="time" value="17:00" /></label>
+        <div class="date-field"><label for="start-date">تاريخ آخر تعبئة</label><div class="date-control"><input id="start-date" class="date-text" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off" /><button id="start-date-picker" class="date-picker-button" type="button" aria-label="اختيار التاريخ">▦</button><input id="start-date-native" class="native-date-source" type="date" tabindex="-1" aria-hidden="true" /></div></div>
+        <label>وقت آخر تعبئة<input id="start-time" type="text" inputmode="numeric" placeholder="HH:MM" value="08:00" maxlength="8" /></label>
+        <div class="date-field"><label for="end-date">تاريخ التعبئة الحالية</label><div class="date-control"><input id="end-date" class="date-text" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off" /><button id="end-date-picker" class="date-picker-button" type="button" aria-label="اختيار التاريخ">▦</button><input id="end-date-native" class="native-date-source" type="date" tabindex="-1" aria-hidden="true" /></div></div>
+        <label>وقت التعبئة الحالية<input id="end-time" type="text" inputmode="numeric" placeholder="HH:MM" value="17:00" maxlength="8" /></label>
       </div>
       <button id="calculate" class="primary" type="button" disabled>حساب المبيعات</button>
       <div id="error" class="error" role="alert"></div>
@@ -232,9 +232,14 @@ function transactionDateTime(row) {
 }
 
 function dateTimeFromInputs(dateSelector, timeSelector) {
-  const date = $(dateSelector).value;
-  const time = $(timeSelector).value;
-  return date && time ? new Date(`${date}T${time}:00`) : null;
+  const date = $(dateSelector).value.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  const time = $(timeSelector).value.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+  if (!date || !time) return null;
+  const day = Number(date[1]), month = Number(date[2]), year = Number(date[3]);
+  const hour = Number(time[1]), minute = Number(time[2]), second = Number(time[3] || 0);
+  if (month < 1 || month > 12 || hour > 23 || minute > 59 || second > 59) return null;
+  const value = new Date(year, month - 1, day, hour, minute, second);
+  return value.getFullYear() === year && value.getMonth() === month - 1 && value.getDate() === day ? value : null;
 }
 
 function approved(row) { return String(row.Status ?? '').trim().toLowerCase() === 'approved'; }
@@ -455,9 +460,20 @@ async function downloadReport() {
 
 function setDefaultDates() {
   const today = new Date();
-  const localToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-  $('#start-date').value = localToday;
-  $('#end-date').value = localToday;
+  const displayDate = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+  const pickerDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  for (const id of ['start', 'end']) {
+    $(`#${id}-date`).value = displayDate;
+    $(`#${id}-date-native`).value = pickerDate;
+    $(`#${id}-date-picker`).addEventListener('click', () => {
+      const picker = $(`#${id}-date-native`);
+      try { picker.showPicker(); } catch { picker.click(); }
+    });
+    $(`#${id}-date-native`).addEventListener('change', (event) => {
+      const [year, month, day] = event.target.value.split('-');
+      if (year && month && day) $(`#${id}-date`).value = `${day}/${month}/${year}`;
+    });
+  }
 }
 
 input.addEventListener('change', (event) => { if (event.target.files?.[0]) parseFile(event.target.files[0]); });
