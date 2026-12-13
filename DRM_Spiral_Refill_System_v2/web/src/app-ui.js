@@ -35,9 +35,9 @@ root.innerHTML = `
       <div class="section-title"><span class="step">٢</span><div><h2>تحديد فترة التعبئة</h2><p>اختر وقت التعبئة السابقة والحالية لحساب المبيعات بينهما.</p></div></div>
       <div class="date-grid">
         <div class="date-field"><label for="start-date">تاريخ آخر تعبئة</label><div class="date-control"><input id="start-date" class="date-text" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off" /><button id="start-date-picker" class="date-picker-button" type="button" aria-label="اختيار التاريخ">▦</button><input id="start-date-native" class="native-date-source" type="date" tabindex="-1" aria-hidden="true" /></div></div>
-        <label>وقت آخر تعبئة<input id="start-time" type="text" inputmode="numeric" placeholder="HH:MM" value="08:00" maxlength="8" /></label>
+        <label>وقت آخر تعبئة<input id="start-time" type="text" inputmode="numeric" placeholder="HH:MM" value="08:00" maxlength="5" /></label>
         <div class="date-field"><label for="end-date">تاريخ التعبئة الحالية</label><div class="date-control"><input id="end-date" class="date-text" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off" /><button id="end-date-picker" class="date-picker-button" type="button" aria-label="اختيار التاريخ">▦</button><input id="end-date-native" class="native-date-source" type="date" tabindex="-1" aria-hidden="true" /></div></div>
-        <label>وقت التعبئة الحالية<input id="end-time" type="text" inputmode="numeric" placeholder="HH:MM" value="17:00" maxlength="8" /></label>
+        <label>وقت التعبئة الحالية<input id="end-time" type="text" inputmode="numeric" placeholder="HH:MM" value="17:00" maxlength="5" /></label>
       </div>
       <button id="calculate" class="primary" type="button" disabled>حساب المبيعات</button>
       <div id="error" class="error" role="alert"></div>
@@ -472,6 +472,15 @@ function setDefaultDates() {
     $(`#${id}-date-native`).addEventListener('change', (event) => {
       const [year, month, day] = event.target.value.split('-');
       if (year && month && day) $(`#${id}-date`).value = `${day}/${month}/${year}`;
+    });
+  }
+  for (const id of ['start-time', 'end-time']) {
+    const timeInput = $(`#${id}`);
+    timeInput.addEventListener('focus', () => timeInput.select());
+    timeInput.addEventListener('input', () => {
+      const digits = timeInput.value.replace(/\D/g, '').slice(0, 4);
+      timeInput.value = digits.length > 2 ? `${digits.slice(0, 2)}:${digits.slice(2)}` : digits.length === 2 ? `${digits}:` : digits;
+      timeInput.setSelectionRange(timeInput.value.length, timeInput.value.length);
     });
   }
 }

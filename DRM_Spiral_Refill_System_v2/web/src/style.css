@@ -43,10 +43,10 @@ h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
 .file-status { min-height: 0; margin-top: 0; color: var(--muted); font-size: 13px; }
 .file-status.success { margin-top: 10px; color: var(--green); }
 .date-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.date-grid > label, .date-field > label { display: flex; min-width: 0; flex-direction: column; gap: 7px; color: #52667b; font-size: 12px; font-weight: 700; }
+.date-grid > label, .date-field > label { display: flex; min-width: 0; flex-direction: column; gap: 7px; margin: 0; color: #52667b; font-size: 12px; font-weight: 700; line-height: 1.5; }
 .date-grid input { width: 100%; min-height: 47px; padding: 9px 12px; border: 1px solid #dce5ec; border-radius: 12px; background: #fbfcfe; color: var(--ink); direction: ltr; text-align: left; transition: border-color .15s ease, box-shadow .15s ease; }
 .date-grid input:focus { border-color: #4aa4a6; outline: 0; box-shadow: 0 0 0 4px #0e87931a; }
-.date-field { min-width: 0; }
+.date-field { display: flex; min-width: 0; flex-direction: column; gap: 7px; }
 .date-control { position: relative; }
 .date-control .date-text { padding-right: 43px; }
 .date-picker-button { position: absolute; top: 5px; right: 5px; bottom: 5px; width: 36px; border: 0; border-radius: 9px; background: transparent; color: #52667b; cursor: pointer; font-size: 18px; }
