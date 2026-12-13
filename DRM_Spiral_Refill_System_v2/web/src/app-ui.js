@@ -15,16 +15,16 @@ root.innerHTML = `
       <div>
         <p class="eyebrow">إدارة وإعادة تعبئة</p>
         <h1>دفتر الحلزونات</h1>
-        <p class="lead">مبيعات واضحة، وتعبئة أسهل. ارفعي التقرير وحددي فترة التعبئة.</p>
+        <p class="lead">مبيعات واضحة، وتعبئة أسهل. ارفع التقرير وحدد فترة التعبئة.</p>
       </div>
       <button id="language-toggle" class="language-toggle" type="button">English</button>
     </header>
 
     <section class="panel upload-panel">
-      <div class="section-title"><span class="step">١</span><div><h2>ابدئي برفع التقرير</h2><p>ملفك يفضل على جهازك ولا يُرفع إلى خادم.</p></div></div>
+      <div class="section-title"><span class="step">١</span><div><h2>رفع التقرير</h2><p>ملفك يفضل على جهازك ولا يُرفع إلى خادم.</p><p>قيمة Yes في عمود Is Void تُحسب كمرتجع.</p></div></div>
       <label class="dropzone" id="dropzone" for="file-input">
         <span class="upload-icon" aria-hidden="true">↑</span>
-        <strong id="upload-title">اختاري ملف Excel أو CSV</strong>
+        <strong id="upload-title">اختر ملف Excel أو CSV</strong>
         <span id="upload-meta">الصيغ المدعومة: XLS، XLSX، XLSM، CSV</span>
         <input id="file-input" type="file" accept=".xls,.xlsx,.xlsm,.csv" />
       </label>
@@ -32,14 +32,14 @@ root.innerHTML = `
     </section>
 
     <section class="panel">
-      <div class="section-title"><span class="step">٢</span><div><h2>حددي فترة التعبئة</h2><p>اختاري وقت التعبئة السابقة والحالية لحساب المبيعات بينهما.</p></div></div>
+      <div class="section-title"><span class="step">٢</span><div><h2>تحديد فترة التعبئة</h2><p>اختر وقت التعبئة السابقة والحالية لحساب المبيعات بينهما.</p></div></div>
       <div class="date-grid">
         <label>تاريخ آخر تعبئة<input id="start-date" type="date" /></label>
         <label>وقت آخر تعبئة<input id="start-time" type="time" value="08:00" /></label>
         <label>تاريخ التعبئة الحالية<input id="end-date" type="date" /></label>
         <label>وقت التعبئة الحالية<input id="end-time" type="time" value="17:00" /></label>
       </div>
-      <button id="calculate" class="primary" type="button" disabled>احسبي المبيعات</button>
+      <button id="calculate" class="primary" type="button" disabled>حساب المبيعات</button>
       <div id="error" class="error" role="alert"></div>
     </section>
 
@@ -58,18 +58,19 @@ function setUiText(selector, value) {
 const translations = [
   ['إدارة وإعادة تعبئة', 'Refill Management'],
   ['دفتر الحلزونات', 'Spiral Desk'],
-  ['مبيعات واضحة، وتعبئة أسهل. ارفعي التقرير وحددي فترة التعبئة.', 'Clear sales, easier refills. Upload your report and choose a refill period.'],
-  ['ابدئي برفع التقرير', 'Start by uploading your report'],
+  ['مبيعات واضحة، وتعبئة أسهل. ارفع التقرير وحدد فترة التعبئة.', 'Clear sales, easier refills. Upload your report and choose a refill period.'],
+  ['رفع التقرير', 'Upload report'],
   ['ملفك يفضل على جهازك ولا يُرفع إلى خادم.', 'Your file stays on your device and is not uploaded to a server.'],
-  ['اختاري ملف Excel أو CSV', 'Choose an Excel or CSV file'],
+  ['قيمة Yes في عمود Is Void تُحسب كمرتجع.', 'A Yes value in the Is Void column is counted as a refund.'],
+  ['اختر ملف Excel أو CSV', 'Choose an Excel or CSV file'],
   ['الصيغ المدعومة:', 'Supported formats:'],
-  ['حددي فترة التعبئة', 'Set the refill period'],
-  ['اختاري وقت التعبئة السابقة والحالية لحساب المبيعات بينهما.', 'Choose the previous and current refill times to calculate sales between them.'],
+  ['تحديد فترة التعبئة', 'Set the refill period'],
+  ['اختر وقت التعبئة السابقة والحالية لحساب المبيعات بينهما.', 'Choose the previous and current refill times to calculate sales between them.'],
   ['تاريخ آخر تعبئة', 'Previous refill date'],
   ['وقت آخر تعبئة', 'Previous refill time'],
   ['تاريخ التعبئة الحالية', 'Current refill date'],
   ['وقت التعبئة الحالية', 'Current refill time'],
-  ['احسبي المبيعات', 'Calculate sales'],
+  ['حساب المبيعات', 'Calculate sales'],
   ['١', '1'],
   ['٢', '2'],
   ['الملف لا يحتوي على صفوف معاملات.', 'The file contains no transaction rows.'],
@@ -85,8 +86,8 @@ const translations = [
   ['تفاصيل كل حلزون', 'Spiral details'],
   ['سعر الوحدة ظاهر مرة واحدة، والكمية في عمود مستقل.', 'Unit price is shown once, with quantity in a separate column.'],
   ['تخصيص وتصدير Excel', 'Customize and export Excel'],
-  ['نسّقي تقرير الإكسل', 'Customize your Excel report'],
-  ['اختاري شكل التقرير ولغته والأوراق التي تريدينها.', 'Choose the report style, language, and sheets to include.'],
+  ['تخصيص تقرير الإكسل', 'Customize your Excel report'],
+  ['حدد شكل التقرير ولغته والأوراق المطلوبة.', 'Choose the report style, language, and sheets to include.'],
   ['لغة التقرير', 'Report language'],
   ['العربية', 'Arabic'],
   ['الإنجليزية', 'English'],
@@ -101,7 +102,7 @@ const translations = [
   ['إلغاء', 'Cancel'],
   ['تصدير التقرير', 'Export report'],
   ['إغلاق', 'Close'],
-  ['اختاري ورقة واحدة على الأقل للتصدير.', 'Select at least one sheet to export.'],
+  ['حدد ورقة واحدة على الأقل للتصدير.', 'Select at least one sheet to export.'],
   ['تعذر إنشاء ملف الإكسل.', 'Could not create the Excel file.'],
   ['معاملة سعرها ينتهي بـ .00؛ مش هتظهر تحت رقم حلزون محدد.', 'transaction(s) end in .00 and cannot be assigned to a specific spiral.'],
   ['مفيش مبيعات اتطابقت مع فترة التعبئة المختارة. تفاصيل المعاملات وأسباب استبعادها ظاهرة بالأسفل.', 'No sales matched the selected refill period. Transaction details and exclusion reasons are shown below.'],
@@ -122,7 +123,7 @@ const translations = [
   ['Status is not Approved', 'الحالة ليست Approved'],
   ['Voided transaction', 'معاملة ملغاة'],
   ['Voided transaction pair – matched card, amount and RRN', 'زوج معاملات ملغى – تطابق رقم البطاقة والمبلغ وRRN'],
-  ['Refund/reversal/cancel/return type', 'نوع المعاملة مرتجع أو عكس أو إلغاء أو إرجاع'],
+  ['Refund/reversal/cancel/return type or Is Void = Yes', 'نوع المعاملة مرتجع أو عكس أو إلغاء أو إرجاع، أو Is Void = Yes'],
   ['Invalid or zero amount', 'المبلغ غير صالح أو يساوي صفرًا'],
   ['Exclusion Reason', 'سبب الاستبعاد']
 ];
@@ -239,10 +240,13 @@ function dateTimeFromInputs(dateSelector, timeSelector) {
 }
 
 function approved(row) { return String(row.Status ?? '').trim().toLowerCase() === 'approved'; }
-function isVoid(row) { return ['yes', 'true', '1'].includes(String(row['Is Void'] ?? '').trim().toLowerCase()); }
-function isNotVoid(row) { return ['no', 'false', '0', 'nan', ''].includes(String(row['Is Void'] ?? '').trim().toLowerCase()); }
-function isSaleType(row) { return !/refund|reversal|void|cancel|return/i.test(String(row['Transaction Type'] ?? '')); }
-function isRefundType(row) { return /refund|reversal|return/i.test(String(row['Transaction Type'] ?? '')); }
+function isVoid(row) { return ['true', '1'].includes(String(row['Is Void'] ?? '').trim().toLowerCase()); }
+function isNotVoid(row) { return ['yes', 'no', 'false', '0', 'nan', ''].includes(String(row['Is Void'] ?? '').trim().toLowerCase()); }
+function isRefundType(row) {
+  const voidValue = String(row['Is Void'] ?? '').trim().toLowerCase();
+  return voidValue === 'yes' || /refund|reversal|return/i.test(String(row['Transaction Type'] ?? ''));
+}
+function isSaleType(row) { return !isRefundType(row) && !/void|cancel/i.test(String(row['Transaction Type'] ?? '')); }
 
 function findVoidPairs(rows) {
   const paired = new Set();
@@ -328,7 +332,7 @@ function calculate() {
     else if (!approved(row)) reason = 'Status is not Approved';
     else if (!isNotVoid(row)) reason = 'Voided transaction';
     else if (voidPairs.has(index)) reason = 'Voided transaction pair – matched card, amount and RRN';
-    else if (!isSaleType(row)) reason = 'Refund/reversal/cancel/return type';
+    else if (!isSaleType(row)) reason = 'Refund/reversal/cancel/return type or Is Void = Yes';
     else if (!goodAmount) reason = 'Invalid or zero amount';
     if (reason) { reasons.set(index, reason); excluded.push({ ...row, 'Exclusion Reason': reason }); }
     if (inPeriod && approved(row) && isNotVoid(row) && !voidPairs.has(index) && isSaleType(row) && goodAmount) included.push(row);
@@ -378,7 +382,7 @@ function renderResults() {
     <div class="results-heading"><div><p class="eyebrow">النتيجة</p><h2>تفاصيل كل حلزون</h2><p class="result-note">سعر الوحدة ظاهر مرة واحدة، والكمية في عمود مستقل.</p></div><button id="download" class="secondary" type="button">تخصيص وتصدير Excel</button></div>
     <dialog id="export-dialog" class="export-dialog">
       <form id="export-form">
-        <div class="export-dialog-heading"><div><p class="eyebrow">Excel</p><h2>نسّقي تقرير الإكسل</h2><p>اختاري شكل التقرير ولغته والأوراق التي تريدينها.</p></div><button id="export-close" class="icon-button" type="button" aria-label="إغلاق">×</button></div>
+        <div class="export-dialog-heading"><div><p class="eyebrow">Excel</p><h2>تخصيص تقرير الإكسل</h2><p>حدد شكل التقرير ولغته والأوراق المطلوبة.</p></div><button id="export-close" class="icon-button" type="button" aria-label="إغلاق">×</button></div>
         <label class="export-language">لغة التقرير
           <select id="export-language"><option value="ar">العربية</option><option value="en">الإنجليزية</option></select>
         </label>
@@ -432,7 +436,7 @@ function renderDetailTable(rows) {
 async function downloadReport() {
   const selectedSheets = [...document.querySelectorAll('input[name="export-sheet"]:checked')].map((input) => input.value);
   if (!selectedSheets.length) {
-    setUiText('#export-error', 'اختاري ورقة واحدة على الأقل للتصدير.');
+    setUiText('#export-error', 'حدد ورقة واحدة على الأقل للتصدير.');
     return;
   }
   try {
