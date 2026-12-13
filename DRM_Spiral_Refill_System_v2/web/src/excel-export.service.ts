@@ -1,4 +1,4 @@
-import ExcelJS from 'exceljs';
+import ExcelJS, { type CellValue } from 'exceljs';
 
 type ReportRow = Record<string, unknown>;
 type SheetType = 'summary' | 'sales' | 'excluded';
@@ -33,6 +33,34 @@ const englishHeaders: Record<string, string> = {
   Status: 'Transaction Status', 'Exclusion Reason': 'Exclusion Reason'
 };
 const argb = (hex: string) => hex.length === 6 ? `FF${hex}` : hex;
+function formatDateTime(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const year = date.getFullYear();
+  const hour = String(date.getHours()).padStart(2, '0');
+  const minute = String(date.getMinutes()).padStart(2, '0');
+  const second = String(date.getSeconds()).padStart(2, '0');
+  return `${month}/${day}/${year} ${hour}:${minute}:${second}`;
+}
+
+function formatTimeValue(value: unknown): CellValue {
+  if (value instanceof Date) {
+    return (value.getHours() * 3600 + value.getMinutes() * 60 + value.getSeconds()) / 86400;
+  }
+  if (typeof value === 'number' && value >= 0 && value < 1) return value;
+  if (typeof value === 'string') {
+    const match = value.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+    if (match) {
+      let hour = Number(match[1]);
+      const minute = Number(match[2]);
+      const second = Number(match[3] || 0);
+      if (match[4]?.toUpperCase() === 'PM' && hour < 12) hour += 12;
+      if (match[4]?.toUpperCase() === 'AM' && hour === 12) hour = 0;
+      return (hour * 3600 + minute * 60 + second) / 86400;
+    }
+  }
+  return (value ?? '') as CellValue;
+}
 const fitWidth = (header: string, values: unknown[]) => {
   const widest = values.reduce<number>((max, value) => Math.max(max, String(value ?? '').length), header.length);
   return Math.min(42, Math.max(12, widest + 3));
@@ -74,8 +102,8 @@ function addStyledWorksheet(
   });
   const align = options.outputLanguage === 'ar' ? 'right' : 'left';
   const period = options.outputLanguage === 'ar'
-    ? `فترة التعبئة: ${options.result.start.toLocaleString('ar-EG')} — ${options.result.end.toLocaleString('ar-EG')}`
-    : `Refill period: ${options.result.start.toLocaleString('en-GB')} — ${options.result.end.toLocaleString('en-GB')}`;
+    ? `فترة التعبئة: ${formatDateTime(options.result.start)} — ${formatDateTime(options.result.end)}`
+    : `Refill period: ${formatDateTime(options.result.start)} — ${formatDateTime(options.result.end)}`;
 
   const titleRow = sheet.addRow([title]);
   sheet.mergeCells(1, 1, 1, keys.length);
@@ -126,8 +154,11 @@ function addStyledWorksheet(
         cell.font = { name: 'Aptos', size: 10, color: { argb: 'FFB42335' } };
       }
       if (key === 'Amount' || key === 'Unit Price') cell.numFmt = '#,##0.00';
-      if (key === 'Date' && cell.value instanceof Date) cell.numFmt = 'dd/mm/yyyy';
-      if (key === 'Time' && cell.value instanceof Date) cell.numFmt = 'hh:mm:ss';
+      if (key === 'Date' && cell.value instanceof Date) cell.numFmt = 'mm/dd/yyyy';
+      if (key === 'Time') {
+        cell.value = formatTimeValue(cell.value);
+        cell.numFmt = 'HH:mm:ss';
+      }
     });
   });
 
