@@ -48,10 +48,10 @@ h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
 .date-grid input:focus { border-color: #4aa4a6; outline: 0; box-shadow: 0 0 0 4px #0e87931a; }
 .date-field { min-width: 0; }
 .date-control { position: relative; }
-.date-control .date-text { padding-inline-end: 43px; }
-.date-picker-button { position: absolute; inset-block: 5px; inset-inline-end: 5px; width: 36px; border: 0; border-radius: 9px; background: transparent; color: #52667b; cursor: pointer; font-size: 18px; }
+.date-control .date-text { padding-right: 43px; }
+.date-picker-button { position: absolute; top: 5px; right: 5px; bottom: 5px; width: 36px; border: 0; border-radius: 9px; background: transparent; color: #52667b; cursor: pointer; font-size: 18px; }
 .date-picker-button:hover { background: #eaf5f5; color: var(--teal); }
-.native-date-source { position: absolute; inset-inline-end: 8px; bottom: 8px; width: 1px !important; height: 1px; min-height: 1px !important; padding: 0 !important; opacity: 0; pointer-events: none; }
+.native-date-source { position: absolute; right: 8px; bottom: 8px; width: 1px !important; height: 1px; min-height: 1px !important; padding: 0 !important; opacity: 0; pointer-events: none; }
 .primary, .secondary { min-height: 46px; padding: 10px 20px; border: 0; border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 800; }
 .primary { width: 100%; margin-top: 19px; background: linear-gradient(105deg, #c43a4d, #af2940); color: #fff; box-shadow: 0 7px 17px #bd334727; }
 .primary:hover:not(:disabled), .secondary:hover { transform: translateY(-1px); box-shadow: 0 9px 20px #17324f1c; }
