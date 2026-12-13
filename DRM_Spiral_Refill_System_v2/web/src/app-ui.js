@@ -21,7 +21,7 @@ root.innerHTML = `
     </header>
 
     <section class="panel upload-panel">
-      <div class="section-title"><span class="step">١</span><div><h2>رفع التقرير</h2><p>ملفك يفضل على جهازك ولا يُرفع إلى خادم.</p><p>قيمة Yes في عمود Is Void تُحسب كمرتجع.</p></div></div>
+      <div class="section-title"><span class="step">١</span><div><h2>رفع التقرير</h2></div></div>
       <label class="dropzone" id="dropzone" for="file-input">
         <span class="upload-icon" aria-hidden="true">↑</span>
         <strong id="upload-title">اختر ملف Excel أو CSV</strong>
@@ -60,8 +60,6 @@ const translations = [
   ['دفتر الحلزونات', 'Spiral Desk'],
   ['مبيعات واضحة، وتعبئة أسهل. ارفع التقرير وحدد فترة التعبئة.', 'Clear sales, easier refills. Upload your report and choose a refill period.'],
   ['رفع التقرير', 'Upload report'],
-  ['ملفك يفضل على جهازك ولا يُرفع إلى خادم.', 'Your file stays on your device and is not uploaded to a server.'],
-  ['قيمة Yes في عمود Is Void تُحسب كمرتجع.', 'A Yes value in the Is Void column is counted as a refund.'],
   ['اختر ملف Excel أو CSV', 'Choose an Excel or CSV file'],
   ['الصيغ المدعومة:', 'Supported formats:'],
   ['تحديد فترة التعبئة', 'Set the refill period'],

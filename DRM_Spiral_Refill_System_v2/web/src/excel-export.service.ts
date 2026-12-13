@@ -43,6 +43,31 @@ function formatDateTime(date: Date): string {
   return `${month}/${day}/${year} ${hour}:${minute}:${second}`;
 }
 
+function formatDateValue(value: unknown): CellValue {
+  if (value instanceof Date) return value;
+  if (typeof value === 'number' && value > 0) {
+    const date = new Date(1899, 11, 30);
+    date.setDate(date.getDate() + Math.floor(value));
+    return date;
+  }
+  if (typeof value === 'string') {
+    const text = value.trim();
+    const iso = text.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+    if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+    const numeric = text.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+    if (numeric) {
+      let month = Number(numeric[1]);
+      let day = Number(numeric[2]);
+      if (month > 12 && day <= 12) [month, day] = [day, month];
+      const date = new Date(Number(numeric[3]), month - 1, day);
+      if (!Number.isNaN(date.getTime())) return date;
+    }
+    const parsed = new Date(text);
+    if (!Number.isNaN(parsed.getTime())) return parsed;
+  }
+  return (value ?? '') as CellValue;
+}
+
 function formatTimeValue(value: unknown): CellValue {
   if (value instanceof Date) {
     return (value.getHours() * 3600 + value.getMinutes() * 60 + value.getSeconds()) / 86400;
@@ -77,6 +102,8 @@ function worksheetRows(type: SheetType, rows: ReportRow[], defaults: string[], l
     if (type === 'summary' && key === 'Status') {
       return language === 'ar' ? (value === 'Sold' ? 'مباع' : 'بدون مبيعات') : value;
     }
+    if (key === 'Date') return formatDateValue(value);
+    if (key === 'Time') return formatTimeValue(value);
     return value ?? '';
   }));
   return { keys, headers, data };
@@ -156,7 +183,6 @@ function addStyledWorksheet(
       if (key === 'Amount' || key === 'Unit Price') cell.numFmt = '#,##0.00';
       if (key === 'Date' && cell.value instanceof Date) cell.numFmt = 'mm/dd/yyyy';
       if (key === 'Time') {
-        cell.value = formatTimeValue(cell.value);
         cell.numFmt = 'HH:mm:ss';
       }
     });
