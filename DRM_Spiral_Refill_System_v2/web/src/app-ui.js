@@ -271,13 +271,35 @@ function parseFile(file) {
   reader.onload = async () => {
     try {
       const XLSX = await loadXlsx();
-      const workbook = XLSX.read(reader.result, { type: 'array', cellDates: true });
-      const sheet = workbook.Sheets[workbook.SheetNames[0]];
-      const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: true });
+      const bytes = new Uint8Array(reader.result);
+      const prefix = new TextDecoder().decode(bytes.subarray(0, Math.min(bytes.length, 1024)));
+      const isHtml = /^\s*(?:\uFEFF)?<(?:!doctype\s+html|html)\b/i.test(prefix);
+      let matrix;
+      if (isHtml) {
+        // DRM downloads an HTML table with an .xls name. Excel's locale-sensitive
+        // date conversion swaps day and month for dates such as 10/12/2026.
+        const htmlDocument = new DOMParser().parseFromString(new TextDecoder().decode(bytes), 'text/html');
+        const table = htmlDocument.querySelector('table');
+        if (!table) throw new Error('No data table found in the HTML report.');
+        matrix = [...table.querySelectorAll('tr')].map((row) =>
+          [...row.querySelectorAll('th, td')].map((cell) => cell.textContent.trim())
+        ).filter((row) => row.length);
+      } else {
+        const workbook = XLSX.read(bytes, { type: 'array', cellDates: true });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: true });
+      }
       if (matrix.length < 2) throw new Error('الملف لا يحتوي على صفوف معاملات.');
       const headers = matrix[0].map((value) => String(value).trim());
       const rows = matrix.slice(1).filter((cells) => cells.some((cell) => cell !== '')).map((cells) =>
-        Object.fromEntries(headers.map((header, index) => [header, cells[index] ?? '']))
+        Object.fromEntries(headers.map((header, index) => {
+          const value = cells[index] ?? '';
+          if (isHtml && header === 'Date') {
+            const match = String(value).trim().match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+            if (match) return [header, new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]))];
+          }
+          return [header, value];
+        }))
       );
       const required = ['Amount', 'Date', 'Time', 'Status', 'Is Void', 'Transaction Type', 'TID', 'PAN', 'RRN'];
       const missing = required.filter((header) => !headers.includes(header));
