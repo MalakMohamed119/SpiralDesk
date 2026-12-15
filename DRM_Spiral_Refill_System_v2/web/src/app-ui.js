@@ -382,16 +382,22 @@ function calculate() {
       const price = amountNumber(sale.Amount).toFixed(2);
       quantitiesByPrice.set(price, (quantitiesByPrice.get(price) || 0) + 1);
     }
-    const withdrawalBreakdown = [...quantitiesByPrice]
+    const returnedByPrice = new Map();
+    for (const refund of returns) {
+      const price = Math.abs(amountNumber(refund.Amount)).toFixed(2);
+      returnedByPrice.set(price, (returnedByPrice.get(price) || 0) + 1);
+    }
+    const formatPriceCounts = (counts) => [...counts]
       .sort(([a], [b]) => Number(a) - Number(b))
       .map(([price, quantity]) => `${price}: ${quantity}`)
-      .join(' | ');
+      .join('\n');
     return {
       Spiral: String(spiral).padStart(2, '0'),
       'Sold Quantity': sales.length,
-      'Withdrawal Breakdown': withdrawalBreakdown || '—',
+      'Sold by Price': formatPriceCounts(quantitiesByPrice),
       'Unit Price': sales.length ? priceList(sales) : '—',
       'Refund Quantity': returns.length,
+      'Refund by Price': formatPriceCounts(returnedByPrice),
       Status: sales.length ? 'Sold' : 'No sales'
     };
   });
@@ -404,14 +410,23 @@ function calculate() {
   renderResults();
 }
 
+function renderPriceCounts(value, total) {
+  if (!value) return `<span class="quantity-total">${total}</span>`;
+  const entries = value.split('\n').map((line) => {
+    const [price, quantity] = line.split(': ');
+    return `<span class="price-quantity"><b>${escapeHtml(price)}</b><strong>${escapeHtml(quantity)}</strong></span>`;
+  });
+  return entries.length > 1 ? `<div class="price-quantity-list">${entries.join('')}</div>` : `<span class="quantity-total">${total}</span>`;
+}
+
 function renderResults() {
   const result = state.result;
   const resultNode = $('#results');
   const rows = result.summary.map((row) => `<tr>
     <td class="spiral-cell">${escapeHtml(row.Spiral)}</td>
-    <td class="sold-cell">${row['Withdrawal Breakdown'].includes(' | ') ? `<small class="withdrawal-breakdown">${escapeHtml(row['Withdrawal Breakdown'])}</small>` : row['Sold Quantity']}</td>
+    <td class="sold-cell">${renderPriceCounts(row['Sold by Price'], row['Sold Quantity'])}</td>
     <td class="price-cell">${escapeHtml(row['Unit Price'])}</td>
-    <td class="refund-cell">${row['Refund Quantity']}</td>
+    <td class="refund-cell">${renderPriceCounts(row['Refund by Price'], row['Refund Quantity'])}</td>
     <td><span class="status ${row.Status === 'Sold' ? 'status-sold' : 'status-empty'}">${row.Status === 'Sold' ? 'مباع' : 'مفيش مبيعات'}</span></td>
   </tr>`).join('');
   resultNode.innerHTML = `
