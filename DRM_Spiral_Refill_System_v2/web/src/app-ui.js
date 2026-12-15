@@ -387,15 +387,14 @@ function calculate() {
       const price = Math.abs(amountNumber(refund.Amount)).toFixed(2);
       returnedByPrice.set(price, (returnedByPrice.get(price) || 0) + 1);
     }
-    const formatPriceCounts = (counts) => [...counts]
-      .sort(([a], [b]) => Number(a) - Number(b))
-      .map(([price, quantity]) => `${price}: ${quantity}`)
-      .join('\n');
+    const prices = [...new Set([...quantitiesByPrice.keys(), ...returnedByPrice.keys()])]
+      .sort((a, b) => Number(a) - Number(b));
+    const formatPriceCounts = (counts) => prices.map((price) => counts.get(price) || 0).join('\n');
     return {
       Spiral: String(spiral).padStart(2, '0'),
       'Sold Quantity': sales.length,
       'Sold by Price': formatPriceCounts(quantitiesByPrice),
-      'Unit Price': sales.length ? priceList(sales) : '—',
+      'Unit Price': prices.join('\n') || '—',
       'Refund Quantity': returns.length,
       'Refund by Price': formatPriceCounts(returnedByPrice),
       Status: sales.length ? 'Sold' : 'No sales'
@@ -411,12 +410,13 @@ function calculate() {
 }
 
 function renderPriceCounts(value, total) {
-  if (!value) return `<span class="quantity-total">${total}</span>`;
-  const entries = value.split('\n').map((line) => {
-    const [price, quantity] = line.split(': ');
-    return `<span class="price-quantity"><b>${escapeHtml(price)}</b><strong>${escapeHtml(quantity)}</strong></span>`;
-  });
-  return entries.length > 1 ? `<div class="price-quantity-list">${entries.join('')}</div>` : `<span class="quantity-total">${total}</span>`;
+  if (!value || !value.includes('\n')) return `<span class="quantity-total">${total}</span>`;
+  return `<div class="quantity-list">${value.split('\n').map((quantity) => `<span>${escapeHtml(quantity)}</span>`).join('')}</div>`;
+}
+
+function renderPriceLines(value) {
+  if (!value || !value.includes('\n')) return escapeHtml(value || '—');
+  return `<div class="price-list">${value.split('\n').map((price) => `<span>${escapeHtml(price)}</span>`).join('')}</div>`;
 }
 
 function renderResults() {
@@ -425,7 +425,7 @@ function renderResults() {
   const rows = result.summary.map((row) => `<tr>
     <td class="spiral-cell">${escapeHtml(row.Spiral)}</td>
     <td class="sold-cell">${renderPriceCounts(row['Sold by Price'], row['Sold Quantity'])}</td>
-    <td class="price-cell">${escapeHtml(row['Unit Price'])}</td>
+    <td class="price-cell">${renderPriceLines(row['Unit Price'])}</td>
     <td class="refund-cell">${renderPriceCounts(row['Refund by Price'], row['Refund Quantity'])}</td>
     <td><span class="status ${row.Status === 'Sold' ? 'status-sold' : 'status-empty'}">${row.Status === 'Sold' ? 'مباع' : 'مفيش مبيعات'}</span></td>
   </tr>`).join('');
