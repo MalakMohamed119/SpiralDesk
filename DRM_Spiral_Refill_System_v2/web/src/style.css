@@ -78,6 +78,7 @@ tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover { background: #f8fbfc; }
 .spiral-cell { color: var(--ink); font-size: 16px; font-weight: 800; }
 .sold-cell, .price-cell { color: #16804b; font-size: 16px; font-weight: 800; }
+.withdrawal-breakdown { display: block; margin-top: 3px; color: #526477; font-size: 12px; font-weight: 600; line-height: 1.5; }
 .refund-cell { color: #b42335; font-size: 16px; font-weight: 800; }
 .status { display: inline-flex; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
 .status-sold { background: #e6f5ec; color: #147342; }

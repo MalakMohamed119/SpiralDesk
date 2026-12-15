@@ -377,9 +377,19 @@ function calculate() {
   const summary = [...knownSpirals].sort((a, b) => a - b).map((spiral) => {
     const sales = included.filter((row) => spiralFromAmount(amountNumber(row.Amount)) === spiral);
     const returns = refunds.filter((row) => spiralFromAmount(Math.abs(amountNumber(row.Amount))) === spiral);
+    const quantitiesByPrice = new Map();
+    for (const sale of sales) {
+      const price = amountNumber(sale.Amount).toFixed(2);
+      quantitiesByPrice.set(price, (quantitiesByPrice.get(price) || 0) + 1);
+    }
+    const withdrawalBreakdown = [...quantitiesByPrice]
+      .sort(([a], [b]) => Number(a) - Number(b))
+      .map(([price, quantity]) => `${price}: ${quantity}`)
+      .join(' | ');
     return {
       Spiral: String(spiral).padStart(2, '0'),
       'Sold Quantity': sales.length,
+      'Withdrawal Breakdown': withdrawalBreakdown || '—',
       'Unit Price': sales.length ? priceList(sales) : '—',
       'Refund Quantity': returns.length,
       Status: sales.length ? 'Sold' : 'No sales'
@@ -399,7 +409,7 @@ function renderResults() {
   const resultNode = $('#results');
   const rows = result.summary.map((row) => `<tr>
     <td class="spiral-cell">${escapeHtml(row.Spiral)}</td>
-    <td class="sold-cell">${row['Sold Quantity']}</td>
+    <td class="sold-cell">${row['Withdrawal Breakdown'].includes(' | ') ? `<small class="withdrawal-breakdown">${escapeHtml(row['Withdrawal Breakdown'])}</small>` : row['Sold Quantity']}</td>
     <td class="price-cell">${escapeHtml(row['Unit Price'])}</td>
     <td class="refund-cell">${row['Refund Quantity']}</td>
     <td><span class="status ${row.Status === 'Sold' ? 'status-sold' : 'status-empty'}">${row.Status === 'Sold' ? 'مباع' : 'مفيش مبيعات'}</span></td>

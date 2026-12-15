@@ -24,7 +24,7 @@ const themes = {
 } as const;
 
 const arabicHeaders: Record<string, string> = {
-  Spiral: 'الحلزون', 'Sold Quantity': 'الكمية المباعة', 'Unit Price': 'سعر القطعة',
+  Spiral: 'الحلزون', 'Sold Quantity': 'الكمية المباعة', 'Withdrawal Breakdown': 'السحب حسب السعر', 'Unit Price': 'سعر القطعة',
   'Refund Quantity': 'المرتجعات', Status: 'حالة العملية', Amount: 'المبلغ', Date: 'التاريخ',
   Time: 'الوقت', 'Transaction Type': 'نوع المعاملة', 'Is Void': 'ملغاة؟', TID: 'رقم العملية',
   PAN: 'رقم البطاقة', RRN: 'رقم المرجع', 'Exclusion Reason': 'سبب الاستبعاد'
@@ -202,7 +202,7 @@ export async function exportStyledReport(options: ExportOptions): Promise<void> 
   const sheets: Record<SheetType, { titleAr: string; titleEn: string; rows: ReportRow[]; keys: string[] }> = {
     summary: {
       titleAr: 'ملخص مبيعات الحلزونات', titleEn: 'Spiral Sales Summary', rows: options.result.summary,
-      keys: ['Spiral', 'Sold Quantity', 'Unit Price', 'Refund Quantity', 'Status']
+      keys: ['Spiral', 'Sold Quantity', 'Withdrawal Breakdown', 'Unit Price', 'Refund Quantity', 'Status']
     },
     sales: {
       titleAr: 'المعاملات المحسوبة', titleEn: 'Counted Transactions', rows: options.result.included,
