@@ -389,15 +389,20 @@ function calculate() {
     }
     const prices = [...new Set([...quantitiesByPrice.keys(), ...returnedByPrice.keys()])]
       .sort((a, b) => Number(a) - Number(b));
+    const netSoldByPrice = new Map(prices.map((price) => [
+      price,
+      Math.max(0, (quantitiesByPrice.get(price) || 0) - (returnedByPrice.get(price) || 0))
+    ]));
+    const netSoldQuantity = [...netSoldByPrice.values()].reduce((total, quantity) => total + quantity, 0);
     const formatPriceCounts = (counts) => prices.map((price) => counts.get(price) || 0).join('\n');
     return {
       Spiral: String(spiral).padStart(2, '0'),
-      'Sold Quantity': sales.length,
-      'Sold by Price': formatPriceCounts(quantitiesByPrice),
+      'Sold Quantity': netSoldQuantity,
+      'Sold by Price': formatPriceCounts(netSoldByPrice),
       'Unit Price': prices.join('\n') || '—',
       'Refund Quantity': returns.length,
       'Refund by Price': formatPriceCounts(returnedByPrice),
-      Status: sales.length ? 'Sold' : 'No sales'
+      Status: netSoldQuantity ? 'Sold' : 'No sales'
     };
   });
   const includedView = included.map((row) => ({ ...row, Spiral: spiralFromAmount(amountNumber(row.Amount)), Amount: amountNumber(row.Amount) }));
