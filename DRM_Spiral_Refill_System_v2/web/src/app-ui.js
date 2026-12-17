@@ -248,20 +248,36 @@ function isVoid(row) { return ['true', '1'].includes(String(row['Is Void'] ?? ''
 function isNotVoid(row) { return ['yes', 'no', 'false', '0', 'nan', ''].includes(String(row['Is Void'] ?? '').trim().toLowerCase()); }
 function isRefundType(row) {
   const voidValue = String(row['Is Void'] ?? '').trim().toLowerCase();
-  return voidValue === 'yes' || /refund|reversal|return/i.test(String(row['Transaction Type'] ?? ''));
+  // Some terminals identify a refund only by a negative amount and leave
+  // Transaction Type blank or set it to a generic value such as Sale.
+  const amount = amountNumber(row.Amount);
+  return voidValue === 'yes' || (Number.isFinite(amount) && amount < 0) ||
+    /refund|reversal|return|credit|chargeback/i.test(String(row['Transaction Type'] ?? ''));
 }
 function isSaleType(row) { return !isRefundType(row) && !/void|cancel/i.test(String(row['Transaction Type'] ?? '')); }
 
 function findVoidPairs(rows) {
   const paired = new Set();
-  for (let i = 0; i < rows.length - 1; i += 1) {
-    const a = rows[i], b = rows[i + 1];
-    const sameAmount = Number.isFinite(amountNumber(a.Amount)) &&
-      Math.round(amountNumber(a.Amount) * 100) === Math.round(amountNumber(b.Amount) * 100);
-    const same = normalizeId(a.TID) !== '' && normalizeId(a.TID) === normalizeId(b.TID) &&
-      normalizeId(a.PAN) !== '' && normalizeId(a.PAN) === normalizeId(b.PAN) &&
-      normalizeId(a.RRN) !== '' && normalizeId(a.RRN) === normalizeId(b.RRN) && sameAmount;
-    if (same && (isVoid(a) || isVoid(b))) { paired.add(i); paired.add(i + 1); }
+  const groups = new Map();
+  for (let i = 0; i < rows.length; i += 1) {
+    const row = rows[i];
+    const tid = normalizeId(row.TID), pan = normalizeId(row.PAN), rrn = normalizeId(row.RRN);
+    const amount = amountNumber(row.Amount);
+    if (!tid || !pan || !rrn || !Number.isFinite(amount)) continue;
+    const signature = [tid, pan, rrn, Math.round(amount * 100)].join('|');
+    if (!groups.has(signature)) groups.set(signature, []);
+    groups.get(signature).push(i);
+  }
+  // DRM can place the void and its original transaction far apart in the
+  // export, so match by transaction identifiers across the whole report.
+  for (const indices of groups.values()) {
+    const voidIndices = indices.filter((index) => isVoid(rows[index]));
+    const saleIndices = indices.filter((index) => !isVoid(rows[index]));
+    const pairCount = Math.min(voidIndices.length, saleIndices.length);
+    for (let i = 0; i < pairCount; i += 1) {
+      paired.add(voidIndices[i]);
+      paired.add(saleIndices[i]);
+    }
   }
   return paired;
 }
